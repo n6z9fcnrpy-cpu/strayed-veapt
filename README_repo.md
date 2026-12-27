@@ -27,7 +27,7 @@ Package target: `com.CrustaceanInteractive.Strayed`. Reuses the VEAPT loader pat
 ### Step 3 — Run the mount script
 Open a terminal app and run:
 ```
-su -c sh /data/adb/modules/strayed_veapt/service.sh
+su -c "sh /data/adb/modules/strayed_veapt/service.sh"
 ```
 You should see output ending with `done — launch Strayed now`. If you see nothing, go to **Troubleshooting** below.
 
@@ -109,7 +109,7 @@ pm list packages | grep -i strayed
 ## After a reboot
 Rebooting clears everything (root + mounts). To play again:
 1. Re-root with Singularity
-2. Run the mount script again: `su -c sh /data/adb/modules/strayed_veapt/service.sh`
+2. Run the mount script again: `su -c "sh /data/adb/modules/strayed_veapt/service.sh"`
 3. Launch Strayed
 
 The module stays installed — you just re-root and re-run the script each time.
