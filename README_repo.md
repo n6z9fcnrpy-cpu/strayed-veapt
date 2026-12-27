@@ -40,6 +40,17 @@ Fallback game log:
 cat /sdcard/StrayedVEAPT/stray_veapt.log
 ```
 
+**Debug (run these if something isn't working):**
+```
+su -c find /data/app -name "libmain.so" 2>/dev/null
+```
+```
+su -c ls /data/adb/modules/strayed_veapt/
+```
+```
+su -c ls /data/adb/modules/
+```
+
 **From a PC (adb):**
 ```
 adb shell cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
