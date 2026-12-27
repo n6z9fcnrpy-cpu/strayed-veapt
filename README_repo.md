@@ -12,12 +12,16 @@ Package target: `com.CrustaceanInteractive.Strayed`. Reuses the VEAPT loader pat
 - **Every game-side mod uses BEST-GUESS class names** (`PlayerHealth`, `Weapon`, `PlayerController`, etc.). If a guess is wrong, that mod silently no-ops (logged as `class not found: ...`). Fix the names in `payload/strayveapt.cpp` → `resolveGame()`.
 - Menu only appears if at least one per-frame hook lands on a real class. If all guesses miss, the payload loads but the menu never draws.
 
-## Install (Quest 2 — Zygisk module)
-1. Root via Singularity (lost on reboot). Enable Zygisk in Magisk settings.
-2. Install `dist/StrayedVEAPT-Zygisk.zip` as a Magisk module (Modules → Install from storage).
-3. Reboot, re-root with Singularity.
+## Install (Quest 2 — Magisk module, no Zygisk)
+1. Root via Singularity (lost on reboot). **Zygisk is NOT needed.**
+2. Install `dist/StrayedVEAPT-Mount.zip` as a Magisk module (Modules → Install from storage).
+3. If `service.sh` didn't auto-run, run it manually from a terminal app:
+   ```
+   su -c sh /data/adb/modules/strayed_veapt/service.sh
+   ```
 4. Launch Strayed normally (unmodified game). **Hold X + right (index) trigger for 2s** to open the menu; hold **1s** to close.
-5. To remove: disable or delete the module in Magisk and reboot.
+5. Check mount log: `/sdcard/StrayedVEAPT/mount.log`
+6. To remove: disable or delete the module in Magisk and reboot (mounts are gone on reboot anyway).
 
 ## Logs / troubleshooting
 Log path: `/sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log`
