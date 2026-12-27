@@ -24,12 +24,33 @@ Package target: `com.CrustaceanInteractive.Strayed`. Reuses the VEAPT loader pat
 2. In Magisk → Modules → Install from storage → select the zip.
 3. **Do NOT reboot.** Rebooting kills Singularity root.
 
-### Step 3 — Run the mount script
-Open a terminal app and run:
+### Step 3 — Mount the payload
+Open a terminal app. Type `su` and press enter (it will look blank — that's the root shell). Then run these one at a time (blank = good, error = stop and report):
+
 ```
-su -c "sh /data/adb/modules/strayed_veapt/service.sh"
+su
 ```
-You should see output ending with `done — launch Strayed now`. If you see nothing, go to **Troubleshooting** below.
+```
+mkdir -p /sdcard/StrayedVEAPT
+```
+```
+find /data/app -name "libmain.so" -path "*Strayed*"
+```
+This prints a path like `/data/app/~~hash~~/com.CrustaceanInteractive.Strayed-hash==/lib/arm64/libmain.so`. Use YOUR path in the commands below (replace the example path).
+
+```
+cp /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain.so /sdcard/StrayedVEAPT/libmain_orig.so
+```
+```
+mount -o bind /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain.so
+```
+```
+touch /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain_orig.so
+```
+```
+mount -o bind /sdcard/StrayedVEAPT/libmain_orig.so /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain_orig.so
+```
+All blank = mounts are done. Now launch Strayed.
 
 ### Step 4 — Launch Strayed
 1. Open Strayed normally.
