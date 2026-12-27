@@ -125,6 +125,15 @@ su -c "ls /data/adb/modules/"
 pm list packages | grep -i strayed
 ```
 
+**7. Is the mount actually in place?** (run as root)
+```
+ls -la /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so
+```
+```
+ls -la /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so
+```
+If the mount worked, both sizes should match (~753KB). If the first one is tiny (~6KB), the mount didn't stick.
+
 ---
 
 ## After a reboot
