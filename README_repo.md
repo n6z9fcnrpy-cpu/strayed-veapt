@@ -44,13 +44,16 @@ cp /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so /sdcar
 ```
 mount -o bind /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so
 ```
+Both blank = done. Now verify the mount before launching (step 3b).
+
+### Step 3b — Verify the mount
 ```
-touch /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain_orig.so
+ls -la /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so
 ```
 ```
-mount -o bind /sdcard/StrayedVEAPT/libmain_orig.so /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain_orig.so
+ls -la /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so
 ```
-All blank = mounts are done. Now launch Strayed.
+Both sizes should be **753048** (~753KB). If the first one is tiny (~6KB), the mount didn't stick — do NOT launch, report the sizes instead.
 
 ### Step 4 — Launch Strayed
 1. Open Strayed normally.
@@ -58,20 +61,13 @@ All blank = mounts are done. Now launch Strayed.
 3. **Hold X + right (index) trigger for 2 seconds** to open the menu. Hold 1 second to close.
 
 ### Step 5 — Check the logs
-After playing for 30+ seconds, quit the game and run these in order:
-
-**Mount log** (did the bind-mounts work?):
-```
-cat /sdcard/StrayedVEAPT/mount.log
-```
-- ✓ Should end with `done — launch Strayed now`
-- ✗ If it says `FAILED` or `game lib dir not found`, see Troubleshooting
+After playing for 30+ seconds, run these in order:
 
 **Game log** (did the payload run?):
 ```
 cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
 ```
-Fallback:
+If "no such file", try the fallback:
 ```
 cat /sdcard/StrayedVEAPT/stray_veapt.log
 ```
@@ -80,10 +76,11 @@ cat /sdcard/StrayedVEAPT/stray_veapt.log
 
 ### What to report
 Tell me:
-1. Does the **mount log** end with `done` or `FAILED`?
+1. Did the **file sizes match** in step 3b? (both ~753KB)
 2. What is the **last step letter** in the game log? (A, B, C, D, E, F, G, H)
 3. Does anything say **FAILED**?
 4. What are the three numbers on the **`hooks:`** line? (`tick=? aim=? player=?`)
+5. If both log files say "no such file" — the payload didn't load at all
 
 ---
 
@@ -125,24 +122,24 @@ su -c "ls /data/adb/modules/"
 pm list packages | grep -i strayed
 ```
 
-**7. Is the mount actually in place?** (run as root)
+**7. Is the mount actually in place?** (must be in root shell — `su` first)
 ```
 ls -la /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so
 ```
 ```
 ls -la /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so
 ```
-If the mount worked, both sizes should match (~753KB). If the first one is tiny (~6KB), the mount didn't stick.
+If the mount worked, both sizes should be **753048**. If the first one is ~6KB, the mount didn't stick.
 
 ---
 
 ## After a reboot
 Rebooting clears everything (root + mounts). To play again:
 1. Re-root with Singularity
-2. Run the mount script again: `su -c "sh /data/adb/modules/strayed_veapt/service.sh"`
+2. Redo Step 3 (su → cp → mount → verify sizes)
 3. Launch Strayed
 
-The module stays installed — you just re-root and re-run the script each time.
+The module stays installed — you just re-root and re-mount each time.
 
 
 ## Menu tabs
