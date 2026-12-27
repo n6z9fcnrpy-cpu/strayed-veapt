@@ -5,53 +5,106 @@ Changes your own client only. Test offline or in a private lobby FIRST.
 
 Package target: `com.CrustaceanInteractive.Strayed`. Reuses the VEAPT loader pattern (root-install, patched APK signed on-headset, payload as `libmain.so`) with Strayed-specific class guesses and a real ACTk/GUPS bypass stub.
 
-## Honest status (v1 — Zygisk)
-- Zygisk module injects payload into the **unmodified** game process — original APK signature stays intact so GUPS metadata decryption works.
-- Payload loads, IL2CPP API binds, Unity classes resolve.
+## Honest status (v1.1)
+- Magisk module (no Zygisk) bind-mounts payload into the **unmodified** game process — original APK signature stays intact so GUPS metadata decryption works.
 - **ACTk + EarlyInitLogic.EarlyPlatformChecks bypass is REAL** — names came from the un-encrypted `RuntimeInitializeOnLoads.json` inside the APK.
-- **Every game-side mod uses BEST-GUESS class names** (`PlayerHealth`, `Weapon`, `PlayerController`, etc.). If a guess is wrong, that mod silently no-ops (logged as `class not found: ...`). Fix the names in `payload/strayveapt.cpp` → `resolveGame()`.
+- **Every game-side mod uses BEST-GUESS class names** (`PlayerHealth`, `Weapon`, `PlayerController`, etc.). If a guess is wrong, that mod silently no-ops (logged as `class not found: ...`).
 - Menu only appears if at least one per-frame hook lands on a real class. If all guesses miss, the payload loads but the menu never draws.
 
-## Install (Quest 2 — Magisk module, no Zygisk)
-1. Root via Singularity (lost on reboot). **Zygisk is NOT needed.**
-2. Install `dist/StrayedVEAPT-Mount.zip` as a Magisk module (Modules → Install from storage).
-3. If `service.sh` didn't auto-run, run it manually from a terminal app:
-   ```
-   su -c sh /data/adb/modules/strayed_veapt/service.sh
-   ```
-4. Launch Strayed normally (unmodified game). **Hold X + right (index) trigger for 2s** to open the menu; hold **1s** to close.
-5. Check mount log: `/sdcard/StrayedVEAPT/mount.log`
-6. To remove: disable or delete the module in Magisk and reboot (mounts are gone on reboot anyway).
+---
 
-## Logs / troubleshooting
-Log path: `/sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log`
-Fallback: `/sdcard/StrayedVEAPT/stray_veapt.log`
-Settings: `/sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt_settings.txt`
+## Full walkthrough (on-headset, no PC)
 
-**On-headset (terminal app):**
+### Step 1 — Root
+1. Open Singularity, root the headset.
+2. Open Magisk. **Zygisk is NOT needed** — leave it off.
+
+### Step 2 — Install the module
+1. Download `StrayedVEAPT-Mount.zip` from the GitHub releases page.
+2. In Magisk → Modules → Install from storage → select the zip.
+3. **Do NOT reboot.** Rebooting kills Singularity root.
+
+### Step 3 — Run the mount script
+Open a terminal app and run:
 ```
-cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
+su -c sh /data/adb/modules/strayed_veapt/service.sh
 ```
+You should see output ending with `done — launch Strayed now`. If you see nothing, go to **Troubleshooting** below.
+
+### Step 4 — Launch Strayed
+1. Open Strayed normally.
+2. Wait 30 seconds for the payload to initialize.
+3. **Hold X + right (index) trigger for 2 seconds** to open the menu. Hold 1 second to close.
+
+### Step 5 — Check the logs
+After playing for 30+ seconds, quit the game and run these in order:
+
+**Mount log** (did the bind-mounts work?):
 ```
 cat /sdcard/StrayedVEAPT/mount.log
 ```
-Fallback game log:
+- ✓ Should end with `done — launch Strayed now`
+- ✗ If it says `FAILED` or `game lib dir not found`, see Troubleshooting
+
+**Game log** (did the payload run?):
+```
+cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
+```
+Fallback:
 ```
 cat /sdcard/StrayedVEAPT/stray_veapt.log
 ```
+- Look for lines starting with `step A` through `step H`
+- Look for the `hooks:` line — it has three numbers: `tick=`, `aim=`, `player=`
 
-**Debug (run these if something isn't working):**
-```
-su -c find /data/app -name "libmain.so" 2>/dev/null
-```
+### What to report
+Tell me:
+1. Does the **mount log** end with `done` or `FAILED`?
+2. What is the **last step letter** in the game log? (A, B, C, D, E, F, G, H)
+3. Does anything say **FAILED**?
+4. What are the three numbers on the **`hooks:`** line? (`tick=? aim=? player=?`)
+
+---
+
+## Troubleshooting
+
+If the mount script says nothing or logs say "no such file or directory", run these debug commands:
+
+**Is the module installed?**
 ```
 su -c ls /data/adb/modules/strayed_veapt/
 ```
+Should list `module.prop`, `service.sh`, `lib/`, etc.
+
+**What modules are installed?**
 ```
 su -c ls /data/adb/modules/
 ```
 
-**From a PC (adb):**
+**Where is Strayed's libmain.so?**
+```
+su -c find /data/app -name "libmain.so" 2>/dev/null
+```
+If this shows nothing, Strayed may not extract its native libs (needs a different injection method).
+
+**Is the game even installed?**
+```
+pm list packages | grep -i strayed
+```
+
+---
+
+## After a reboot
+Rebooting clears everything (root + mounts). To play again:
+1. Re-root with Singularity
+2. Run the mount script again: `su -c sh /data/adb/modules/strayed_veapt/service.sh`
+3. Launch Strayed
+
+The module stays installed — you just re-root and re-run the script each time.
+
+---
+
+## From a PC (optional)
 ```
 adb shell cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
 adb shell cat /sdcard/StrayedVEAPT/mount.log
