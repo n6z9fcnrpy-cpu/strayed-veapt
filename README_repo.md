@@ -36,19 +36,19 @@ mkdir -p /sdcard/StrayedVEAPT
 ```
 find /data/app -name "libmain.so" -path "*Strayed*"
 ```
-This prints a path like `/data/app/~~hash~~/com.CrustaceanInteractive.Strayed-hash==/lib/arm64/libmain.so`. Use YOUR path in the commands below (replace the example path).
+This prints a path — you don't need to type it. The commands below use wildcards (`*`) to find it automatically.
 
 ```
-cp /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain.so /sdcard/StrayedVEAPT/libmain_orig.so
+cp /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so /sdcard/StrayedVEAPT/libmain_orig.so
 ```
 ```
-mount -o bind /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain.so
+mount -o bind /data/adb/modules/strayed_veapt/lib/arm64-v8a/libstrayveapt.so /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain.so
 ```
 ```
-touch /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain_orig.so
+touch /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain_orig.so
 ```
 ```
-mount -o bind /sdcard/StrayedVEAPT/libmain_orig.so /data/app/~~n2nMLn2kBASluZLCh0uvyA==/com.CrustaceanInteractive.Strayed-ZljiKYLaurwZAl7EfpWiyw==/lib/arm64/libmain_orig.so
+mount -o bind /sdcard/StrayedVEAPT/libmain_orig.so /data/app/~~*/com.CrustaceanInteractive.Strayed-*/lib/arm64/libmain_orig.so
 ```
 All blank = mounts are done. Now launch Strayed.
 
