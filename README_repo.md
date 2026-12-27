@@ -28,17 +28,23 @@ Log path: `/sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_ve
 Fallback: `/sdcard/StrayedVEAPT/stray_veapt.log`
 Settings: `/sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt_settings.txt`
 
-Pull the log after launching the game:
+**On-headset (terminal app):**
+```
+cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
+```
+```
+cat /sdcard/StrayedVEAPT/mount.log
+```
+Fallback game log:
+```
+cat /sdcard/StrayedVEAPT/stray_veapt.log
+```
+
+**From a PC (adb):**
 ```
 adb shell cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
-```
-Fallback path:
-```
-adb shell cat /sdcard/StrayedVEAPT/stray_veapt.log
-```
-Live logcat (Zygisk + payload):
-```
-adb logcat -s "Strayed VEAPT" "StrayedVEAPT-Zyg"
+adb shell cat /sdcard/StrayedVEAPT/mount.log
+adb logcat -s "Strayed VEAPT" "StrayedVEAPT-Mount"
 ```
 
 ## Menu tabs
