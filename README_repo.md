@@ -68,26 +68,38 @@ Tell me:
 
 ## Troubleshooting
 
-If the mount script says nothing or logs say "no such file or directory", run these debug commands:
+If the mount script says nothing, run these **in order** and report what each one says:
 
-**Is the module installed?**
+**1. Does su work at all?**
 ```
-su -c ls /data/adb/modules/strayed_veapt/
+su -c "echo hello"
 ```
-Should list `module.prop`, `service.sh`, `lib/`, etc.
+Should print `hello`. If nothing, su/root is broken.
 
-**What modules are installed?**
+**2. Does the module file exist?**
 ```
-su -c ls /data/adb/modules/
+su -c "ls /data/adb/modules/strayed_veapt/service.sh"
+```
+Should print the path back. If "no such file", module didn't install.
+
+**3. Can it read the script?**
+```
+su -c "cat /data/adb/modules/strayed_veapt/service.sh"
+```
+Should print the whole script contents.
+
+**4. Where is the game?**
+```
+su -c "find /data/app -name libmain.so"
+```
+Should show paths — look for one with `CrustaceanInteractive.Strayed` in it.
+
+**5. What modules are installed?**
+```
+su -c "ls /data/adb/modules/"
 ```
 
-**Where is Strayed's libmain.so?**
-```
-su -c find /data/app -name "libmain.so" 2>/dev/null
-```
-If this shows nothing, Strayed may not extract its native libs (needs a different injection method).
-
-**Is the game even installed?**
+**6. Is Strayed installed?**
 ```
 pm list packages | grep -i strayed
 ```
