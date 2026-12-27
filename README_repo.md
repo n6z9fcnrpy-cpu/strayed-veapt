@@ -102,14 +102,6 @@ Rebooting clears everything (root + mounts). To play again:
 
 The module stays installed — you just re-root and re-run the script each time.
 
----
-
-## From a PC (optional)
-```
-adb shell cat /sdcard/Android/data/com.CrustaceanInteractive.Strayed/files/stray_veapt.log
-adb shell cat /sdcard/StrayedVEAPT/mount.log
-adb logcat -s "Strayed VEAPT" "StrayedVEAPT-Mount"
-```
 
 ## Menu tabs
 COMBAT (god, no-recoil, inf ammo, unlimited fire, heal, spawn-mag, one-shot) · AIM (aimbot + hit% slider, FOV, bone target) · MOVE (speed, super jump, long arms, noclip, fly, no-fall-damage) · VISUAL (Player/Enemy/Item ESP, tracers, finger circle) · SPAWN · INVENTORY (count editor for any stackable) · UNLOCKER (skins / cosmetics / dev menu) · EXTRAS (FPS, anti-AFK, Vivox indicator, telemetry drop, loadout presets, safe mode) · BYPASS (ACTk off, root-hide) · CURRENT · SETTINGS.
