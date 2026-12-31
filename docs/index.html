@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEAPT — Strayed VR Mod</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100vh;font-family:'Inter',sans-serif;background:#060608;color:#eee;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;
+  background:radial-gradient(ellipse at 30% 30%,rgba(255,107,46,.03),transparent 50%),
+  radial-gradient(ellipse at 70% 70%,rgba(100,50,200,.02),transparent 40%),#060608}
+.logo{font-family:'Inter';font-size:52px;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(135deg,#ff6b2e,#ff9955,#ffcc88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px}
+.sub{font-family:'JetBrains Mono',monospace;font-size:12px;color:#555;letter-spacing:3px;text-transform:uppercase;margin-bottom:48px}
+.cards{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:700px}
+.card{background:rgba(14,14,19,.9);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:28px 24px;
+  width:320px;text-decoration:none;color:#eee;transition:all .25s;position:relative;overflow:hidden}
+.card:hover{border-color:rgba(255,107,46,.2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 20px rgba(255,107,46,.05)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,107,46,.3),transparent);opacity:0;transition:opacity .25s}
+.card:hover::before{opacity:1}
+.card-icon{font-size:28px;margin-bottom:14px;display:block}
+.card-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.card-desc{font-size:12px;color:#666;line-height:1.6}
+.card-arr{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:16px;color:rgba(255,107,46,.3);transition:all .2s}
+.card:hover .card-arr{color:#ff6b2e;transform:translateY(-50%) translateX(3px)}
+.footer{margin-top:60px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#333;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="logo">VEAPT</div>
+<div class="sub">Strayed VR · Quest 2</div>
+<div class="cards">
+  <a class="card" href="veapt_menu.html">
+    <span class="card-icon">◈</span>
+    <div class="card-title">Mod Menu</div>
+    <div class="card-desc">Interactive VEAPT menu mockup. Toggle mods, customize theme, preview all features.</div>
+    <div class="card-arr">→</div>
+  </a>
+  <a class="card" href="esp3d.html">
+    <span class="card-icon">◎</span>
+    <div class="card-title">ESP 3D Visualizer</div>
+    <div class="card-desc">Live 3D preview of ESP rendering — boxes, tracers, skeleton, name tags on moving players.</div>
+    <div class="card-arr">→</div>
+  </a>
+</div>
+<div class="footer">v0.1.0 · arm64-v8a · Zygisk · IL2CPP<br>Personal mod for authorized device testing</div>
+</body>
+</html>

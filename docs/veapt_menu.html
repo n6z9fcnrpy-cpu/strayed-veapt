@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEAPT</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060608;--panel:rgba(12,12,16,.94);--sb:rgba(8,8,12,.97);
+  --s1:rgba(255,255,255,.03);--s2:rgba(255,255,255,.055);--s3:rgba(255,255,255,.08);
+  --b1:rgba(255,255,255,.04);--b2:rgba(255,255,255,.07);
+  --t1:#eeeef2;--t2:#8a8aa0;--t3:#505068;
+  --ac:#ff6b2e;--ac2:#ff9955;--acA:.12;
+  --on:#4ade80;--off:#1a1a24;--red:#ff4466;
+  color-scheme:dark
+}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t1);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center}
+
+/* ═══ Canvas ═══ */
+canvas#c{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ═══ Boot ═══ */
+.boot{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s .2s,visibility .8s .2s}
+.boot.go{opacity:0;visibility:hidden}
+.boot-v{font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:700;
+  background:linear-gradient(135deg,var(--ac),var(--ac2),#ffcc88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:pulse 1.5s ease infinite;margin-bottom:24px;letter-spacing:2px}
+@keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.boot-line{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px}
+.boot-bar{width:160px;height:2px;background:rgba(255,255,255,.06);border-radius:1px;overflow:hidden}
+.boot-fill{height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:1px}
+
+/* ═══ Panel ═══ */
+.P{position:relative;z-index:1;width:620px;height:460px;background:var(--panel);
+  border:1px solid var(--b2);border-radius:16px;display:flex;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.02) inset,0 20px 80px rgba(0,0,0,.7),0 0 60px rgba(255,107,46,.03);
+  backdrop-filter:blur(60px);-webkit-backdrop-filter:blur(60px);
+  opacity:0;transform:translateY(12px);transition:opacity .6s .15s,transform .6s .15s cubic-bezier(.16,1,.3,1)}
+.P.show{opacity:1;transform:translateY(0)}
+
+/* ═══ Sidebar ═══ */
+.S{width:168px;background:var(--sb);border-right:1px solid var(--b1);display:flex;flex-direction:column;flex-shrink:0;position:relative}
+.S::after{content:'';position:absolute;right:-1px;top:10%;bottom:10%;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(255,107,46,.06),transparent);pointer-events:none}
+
+.S-brand{padding:20px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--b1)}
+.S-logo{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-weight:800;font-size:17px;color:#000;
+  background:linear-gradient(135deg,var(--ac),var(--ac2),#ffcc88);background-size:200% 200%;
+  animation:logoShift 4s ease infinite;
+  box-shadow:0 4px 16px rgba(255,107,46,.3)}
+@keyframes logoShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.S-name{font-size:16px;font-weight:800;letter-spacing:1.5px;
+  background:linear-gradient(135deg,var(--t1),var(--t2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.S-tabs{flex:1;overflow-y:auto;padding:8px 0;scrollbar-width:none}.S-tabs::-webkit-scrollbar{display:none}
+.T{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;font-size:11.5px;font-weight:500;
+  color:var(--t3);border-left:2px solid transparent;transition:all .18s ease;user-select:none;position:relative}
+.T:hover{color:var(--t2);background:var(--s1)}
+.T.a{color:var(--t1);background:rgba(255,107,46,calc(var(--acA)));border-left-color:var(--ac)}
+.T.a::after{content:'';position:absolute;left:0;top:25%;bottom:25%;width:2px;background:var(--ac);
+  border-radius:0 2px 2px 0;box-shadow:0 0 10px var(--ac),0 0 4px var(--ac);filter:blur(.5px)}
+.T-i{font-size:14px;width:18px;text-align:center;opacity:.6;transition:opacity .18s}.T.a .T-i{opacity:1}
+.T-arr{margin-left:auto;font-size:9px;opacity:0;transform:translateX(-3px);transition:all .18s;color:var(--ac)}
+.T.a .T-arr{opacity:.5;transform:translateX(0)}
+
+.S-foot{padding:14px 18px;border-top:1px solid var(--b1);font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);line-height:1.6;letter-spacing:.5px}
+
+/* ═══ Main ═══ */
+.M{flex:1;display:flex;flex-direction:column;min-width:0}
+.M-hd{padding:14px 22px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.M-title{font-size:15px;font-weight:700;letter-spacing:.3px}
+.M-r{display:flex;align-items:center;gap:14px}
+.M-status{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--on);box-shadow:0 0 8px rgba(74,222,128,.5);animation:blink 2.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.panic{padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  background:transparent;color:var(--red);border:1px solid rgba(255,68,102,.2);border-radius:6px;
+  cursor:pointer;transition:all .2s}
+.panic:hover{background:rgba(255,68,102,.1);border-color:rgba(255,68,102,.35);box-shadow:0 0 16px rgba(255,68,102,.1)}
+
+/* ═══ Content ═══ */
+.C{flex:1;overflow-y:auto;padding:2px 0 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.05) transparent}
+.C::-webkit-scrollbar{width:3px}.C::-webkit-scrollbar-thumb{background:rgba(255,255,255,.06);border-radius:2px}
+
+.tc{display:none;animation:tabIn .3s ease}.tc.a{display:block}
+@keyframes tabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Section header */
+.sec{padding:14px 22px 6px;font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:700;color:var(--ac);
+  letter-spacing:2.5px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,107,46,.12),transparent)}
+
+/* Mod row */
+.row{display:flex;align-items:center;padding:9px 22px;gap:12px;cursor:pointer;transition:all .12s;border-left:2px solid transparent}
+.row:hover{background:var(--s2);border-left-color:rgba(255,255,255,.03)}
+.row.on{background:rgba(255,107,46,.03);border-left-color:var(--ac)}
+.row-i{flex:1;min-width:0}
+.row-n{font-size:12.5px;font-weight:500;transition:color .12s}.row.on .row-n{color:var(--ac)}
+.row-d{font-size:9.5px;color:var(--t3);margin-top:2px;line-height:1.3}
+
+/* Toggle switch */
+.sw{width:38px;height:20px;border-radius:10px;background:var(--off);position:relative;
+  transition:all .25s cubic-bezier(.4,0,.2,1);flex-shrink:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,.04)}
+.sw.on{background:var(--ac);border-color:rgba(255,107,46,.4);
+  box-shadow:0 0 14px rgba(255,107,46,.3),0 0 4px rgba(255,107,46,.5)}
+.sw::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;
+  background:#fff;top:2px;left:2px;transition:all .25s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.sw.on::after{transform:translateX(18px);box-shadow:0 1px 8px rgba(0,0,0,.2)}
+
+/* Slider */
+.sl{display:flex;align-items:center;padding:4px 22px 10px;gap:10px}
+.sl-l{font-size:10px;color:var(--t3);width:65px;flex-shrink:0}
+.sl-w{flex:1;display:flex;align-items:center;gap:10px}
+.sl-t{flex:1;height:4px;background:var(--off);border-radius:2px;position:relative;cursor:pointer}
+.sl-f{height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:2px;box-shadow:0 0 8px rgba(255,107,46,.15)}
+.sl-h{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:50%;transform:translate(-50%,-50%);
+  cursor:grab;box-shadow:0 0 0 3px var(--ac),0 2px 10px rgba(0,0,0,.4);transition:box-shadow .15s}
+.sl-h:hover{box-shadow:0 0 0 4px var(--ac),0 0 16px rgba(255,107,46,.3)}
+.sl-v{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t1);min-width:30px;text-align:right;font-weight:500}
+
+/* Pills */
+.pills{display:flex;align-items:center;padding:3px 22px 9px;gap:8px}
+.pills-l{font-size:10px;color:var(--t3);width:65px;flex-shrink:0}
+.pills-o{display:flex;gap:4px;flex-wrap:wrap}
+.pill{padding:5px 12px;font-size:10px;border-radius:6px;background:var(--s1);color:var(--t3);cursor:pointer;
+  transition:all .15s;border:1px solid transparent;user-select:none;font-weight:500}
+.pill:hover{color:var(--t2);background:var(--s2);border-color:var(--b2)}
+.pill.a{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#000;font-weight:700;border-color:transparent;
+  box-shadow:0 2px 10px rgba(255,107,46,.25)}
+
+/* Color dots */
+.cdots{display:flex;align-items:center;padding:5px 22px 10px;gap:8px}
+.cdots-l{font-size:10px;color:var(--t3);width:65px;flex-shrink:0}
+.cdots-o{display:flex;gap:6px}
+.cdot{width:30px;height:30px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .18s;position:relative}
+.cdot:hover{transform:scale(1.12);box-shadow:0 0 12px currentColor}
+.cdot.a{border-color:#fff;box-shadow:0 0 16px currentColor}
+
+/* Divider */
+.dv{height:1px;background:var(--b1);margin:6px 22px}
+
+/* Info */
+.inf{padding:8px 22px;font-size:10.5px;color:var(--t3);line-height:1.7}
+.inf strong{color:var(--t1);font-weight:600}
+
+/* Kbd */
+.kbd{display:inline-flex;padding:2px 7px;border-radius:4px;background:var(--s1);border:1px solid var(--b1);
+  font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t2);font-weight:500}
+
+/* Notice */
+.ntc{margin:10px 22px;padding:12px 16px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,107,46,.06),rgba(255,107,46,.02));
+  border:1px solid rgba(255,107,46,.1);font-size:10px;color:rgba(255,150,80,.9);line-height:1.5;position:relative;overflow:hidden}
+.ntc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+
+/* Player list */
+.plist{margin:6px 22px;border-radius:10px;overflow:hidden;border:1px solid var(--b1)}
+.pr{display:flex;align-items:center;padding:8px 14px;gap:10px;font-size:11px;transition:background .1s}
+.pr:not(:last-child){border-bottom:1px solid var(--b1)}
+.pr:hover{background:var(--s1)}
+.pr-dot{width:7px;height:7px;border-radius:50%}
+.pr-name{flex:1;font-weight:500}
+.pr-tag{font-family:'JetBrains Mono',monospace;font-size:7.5px;padding:2px 6px;border-radius:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pr-id{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.3px}
+
+/* Status cards */
+.scard{margin:3px 22px;padding:9px 14px;border-radius:8px;background:var(--s1);display:flex;align-items:center;gap:11px;font-size:10.5px;border:1px solid var(--b1);transition:background .12s}
+.scard:hover{background:var(--s2)}
+.scard-i{font-size:14px;width:20px;text-align:center}
+.scard-t{flex:1;color:var(--t3);line-height:1.4}.scard-t strong{color:var(--t1)}
+.badge{font-family:'JetBrains Mono',monospace;padding:3px 8px;border-radius:5px;font-size:8px;font-weight:700;letter-spacing:.5px}
+.badge.ok{background:rgba(74,222,128,.1);color:var(--on);border:1px solid rgba(74,222,128,.15)}
+.badge.wait{background:rgba(255,170,0,.08);color:#ffaa00;border:1px solid rgba(255,170,0,.12)}
+
+/* ESP link */
+.esp-link{display:flex;align-items:center;gap:10px;margin:8px 22px;padding:12px 16px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(255,107,46,.08),rgba(255,107,46,.03));border:1px solid rgba(255,107,46,.12);
+  cursor:pointer;transition:all .2s;text-decoration:none;color:var(--t1)}
+.esp-link:hover{background:linear-gradient(135deg,rgba(255,107,46,.12),rgba(255,107,46,.05));border-color:rgba(255,107,46,.2);transform:translateX(2px)}
+.esp-link-i{font-size:20px}
+.esp-link-t{flex:1}.esp-link-t strong{font-size:12px;display:block;margin-bottom:2px}
+.esp-link-t span{font-size:9.5px;color:var(--t3)}
+.esp-link-arr{font-size:14px;color:var(--ac);transition:transform .2s}
+.esp-link:hover .esp-link-arr{transform:translateX(3px)}
+
+@media(max-width:640px){.P{width:100%;height:100vh;border-radius:0}.S{width:130px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="boot" id="boot">
+  <div class="boot-v">VEAPT</div>
+  <div class="boot-line" id="bLine"></div>
+  <div class="boot-bar"><div class="boot-fill" id="bFill"></div></div>
+</div>
+
+<div class="P" id="P">
+<div class="S">
+  <div class="S-brand">
+    <div class="S-logo">V</div>
+    <div class="S-name">VEAPT</div>
+  </div>
+  <div class="S-tabs" id="tabs">
+    <div class="T a" data-t="home"><span class="T-i">⌂</span>Home<span class="T-arr">›</span></div>
+    <div class="T" data-t="move"><span class="T-i">↗</span>Movement<span class="T-arr">›</span></div>
+    <div class="T" data-t="combat"><span class="T-i">◎</span>Combat<span class="T-arr">›</span></div>
+    <div class="T" data-t="vis"><span class="T-i">◈</span>Visual<span class="T-arr">›</span></div>
+    <div class="T" data-t="misc"><span class="T-i">✦</span>Misc<span class="T-arr">›</span></div>
+    <div class="T" data-t="sound"><span class="T-i">♪</span>Soundboard<span class="T-arr">›</span></div>
+    <div class="T" data-t="prot"><span class="T-i">⛨</span>Protection<span class="T-arr">›</span></div>
+    <div class="T" data-t="style"><span class="T-i">◐</span>Style<span class="T-arr">›</span></div>
+    <div class="T" data-t="set"><span class="T-i">⚙</span>Settings<span class="T-arr">›</span></div>
+    <div class="T" data-t="cred"><span class="T-i">★</span>Credits<span class="T-arr">›</span></div>
+  </div>
+  <div class="S-foot">VEAPT v0.1.0<br>arm64-v8a · Quest 2<br>Zygisk · IL2CPP</div>
+</div>
+
+<div class="M">
+  <div class="M-hd">
+    <div class="M-title" id="mt">Home</div>
+    <div class="M-r">
+      <button class="panic" id="panicBtn">PANIC</button>
+      <div class="M-status"><div class="dot"></div>attached</div>
+    </div>
+  </div>
+  <div class="C">
+
+    <!-- HOME -->
+    <div class="tc a" id="t-home">
+      <div class="ntc">Use VEAPT in <strong>private lobbies only</strong>. Some features pending metadata dump.</div>
+      <div class="sec">Quick Toggles</div>
+      <div class="row"><div class="row-i"><div class="row-n">God Mode</div><div class="row-d">Ignore all incoming damage</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Speed Boost</div><div class="row-d">Faster movement speed</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Noclip</div><div class="row-d">Phase through walls and terrain</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">ESP</div><div class="row-d">See all players through walls</div></div><div class="sw"></div></div>
+      <div class="dv"></div>
+      <div class="sec">Lobby</div>
+      <div class="plist">
+        <div class="pr"><div class="pr-dot" style="background:var(--ac)"></div><div class="pr-name">You</div><span class="pr-tag" style="background:rgba(255,107,46,.12);color:var(--ac)">VEAPT</span><div class="pr-id">local</div></div>
+        <div class="pr"><div class="pr-dot" style="background:var(--on)"></div><div class="pr-name">Player_2847</div><div class="pr-id">remote</div></div>
+        <div class="pr"><div class="pr-dot" style="background:var(--on)"></div><div class="pr-name">xStrayedKing</div><div class="pr-id">remote</div></div>
+      </div>
+    </div>
+
+    <!-- MOVEMENT -->
+    <div class="tc" id="t-move">
+      <div class="sec">Locomotion</div>
+      <div class="row"><div class="row-i"><div class="row-n">Speed Boost</div><div class="row-d">Override movement speed cap</div></div><div class="sw"></div></div>
+      <div class="pills"><div class="pills-l">Multiplier</div><div class="pills-o"><div class="pill a">1.5x</div><div class="pill">2x</div><div class="pill">3x</div><div class="pill">5x</div></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Super Jump</div><div class="row-d">Higher jump force</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Noclip</div><div class="row-d">Walk through geometry — combine with Pull to fly</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Platforms</div><div class="row-d">Hold <span class="kbd">Grip</span> for a solid platform under your hand</div></div><div class="sw"></div></div>
+      <div class="sec">Arms</div>
+      <div class="row"><div class="row-i"><div class="row-n">Long Arms</div><div class="row-d">1.7x extended grab reach</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Pull</div><div class="row-d">Hold button to fly where you aim</div></div><div class="sw"></div></div>
+      <div class="pills"><div class="pills-l">Button</div><div class="pills-o"><div class="pill">Trigger</div><div class="pill a">Grip</div></div></div>
+      <div class="sl"><div class="sl-l">Fly speed</div><div class="sl-w"><div class="sl-t" data-mn="1" data-mx="30" data-v="10"><div class="sl-f" style="width:30%"></div><div class="sl-h" style="left:30%"></div></div><div class="sl-v">1.0</div></div></div>
+      <div class="sec">Rig</div>
+      <div class="row"><div class="row-i"><div class="row-n">Giant Mode</div><div class="row-d">Scale your player rig</div></div><div class="sw"></div></div>
+      <div class="pills"><div class="pills-l">Scale</div><div class="pills-o"><div class="pill">0.5x</div><div class="pill a">1x</div><div class="pill">2x</div><div class="pill">3x</div></div></div>
+    </div>
+
+    <!-- COMBAT -->
+    <div class="tc" id="t-combat">
+      <div class="sec">Defense</div>
+      <div class="row"><div class="row-i"><div class="row-n">God Mode</div><div class="row-d">Can't take damage or die</div></div><div class="sw"></div></div>
+      <div class="sec">Weapons</div>
+      <div class="row"><div class="row-i"><div class="row-n">Infinite Ammo</div><div class="row-d">Magazines never empty</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Rapid Fire</div><div class="row-d">No cooldown between shots</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Infinite Rockets</div><div class="row-d">Rocket launcher never depletes</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">No Recoil</div><div class="row-d">Zero weapon kickback</div></div><div class="sw"></div></div>
+      <div class="sec">Targeting</div>
+      <div class="row"><div class="row-i"><div class="row-n">Aim Assist</div><div class="row-d">Auto-nudge toward nearest enemy</div></div><div class="sw"></div></div>
+      <div class="sl"><div class="sl-l">Strength</div><div class="sl-w"><div class="sl-t" data-mn="0" data-mx="30" data-v="10"><div class="sl-f" style="width:33%"></div><div class="sl-h" style="left:33%"></div></div><div class="sl-v">1.0</div></div></div>
+      <div class="sl"><div class="sl-l">FOV cone</div><div class="sl-w"><div class="sl-t" data-mn="0" data-mx="30" data-v="10"><div class="sl-f" style="width:33%"></div><div class="sl-h" style="left:33%"></div></div><div class="sl-v">1.0</div></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Hit Marker</div><div class="row-d">Crosshair dot on weapon aim point</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Kill Anyone</div><div class="row-d">Damage in lobby + friendly fire</div></div><div class="sw"></div></div>
+    </div>
+
+    <!-- VISUAL -->
+    <div class="tc" id="t-vis">
+      <div class="sec">ESP</div>
+      <div class="row"><div class="row-i"><div class="row-n">ESP Markers</div><div class="row-d">3D markers on all players through walls</div></div><div class="sw"></div></div>
+      <a class="esp-link" href="esp3d.html" target="_blank">
+        <div class="esp-link-i">◈</div>
+        <div class="esp-link-t"><strong>ESP 3D Visualizer</strong><span>Live preview of ESP rendering — open in new tab</span></div>
+        <div class="esp-link-arr">→</div>
+      </a>
+      <div class="sec">HUD</div>
+      <div class="row"><div class="row-i"><div class="row-n">Finger Circle</div><div class="row-d">Poke indicator ring on menu hand</div></div><div class="sw on"></div></div>
+      <div class="sec">Drone / Camera</div>
+      <div class="row"><div class="row-i"><div class="row-n">Camera Timer Off</div><div class="row-d">Drone camera never times out</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Drone God</div><div class="row-d">Drone can't be destroyed</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Clean Cam</div><div class="row-d">No film grain or overlay text on drone</div></div><div class="sw"></div></div>
+    </div>
+
+    <!-- MISC -->
+    <div class="tc" id="t-misc">
+      <div class="sec">Items</div>
+      <div class="row"><div class="row-i"><div class="row-n">No Despawn</div><div class="row-d">Spawned items persist forever</div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Gravity Gun</div><div class="row-d">Pull any object to your hand with <span class="kbd">Grip</span></div></div><div class="sw"></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Spawn Gun</div><div class="row-d"><span class="kbd">Trigger</span> spawns selected item at aim point</div></div><div class="sw"></div></div>
+      <div class="sec">World</div>
+      <div class="row"><div class="row-i"><div class="row-n">Game Speed</div><div class="row-d">Time scale override</div></div><div class="sw"></div></div>
+      <div class="sl"><div class="sl-l">Time scale</div><div class="sl-w"><div class="sl-t" data-mn="1" data-mx="30" data-v="10"><div class="sl-f" style="width:33%"></div><div class="sl-h" style="left:33%"></div></div><div class="sl-v">1.0x</div></div></div>
+    </div>
+
+    <!-- SOUNDBOARD -->
+    <div class="tc" id="t-sound">
+      <div class="ntc">Sounds play locally <strong>and through voice chat</strong> — everyone in the lobby hears them. Add your own WAVs to the sounds folder on your Quest.</div>
+      <div class="sec">Playback</div>
+      <div class="sl"><div class="sl-l">Volume</div><div class="sl-w"><div class="sl-t" data-mn="0" data-mx="10" data-v="8"><div class="sl-f" style="width:80%"></div><div class="sl-h" style="left:80%"></div></div><div class="sl-v">80%</div></div></div>
+      <div class="row"><div class="row-i"><div class="row-n">Loop</div><div class="row-d">Repeat current sound</div></div><div class="sw"></div></div>
+      <div class="dv"></div>
+      <div class="sec">Voice</div>
+      <div class="sl"><div class="sl-l">Pitch</div><div class="sl-w"><div class="sl-t" data-mn="5" data-mx="20" data-v="10"><div class="sl-f" style="width:33%"></div><div class="sl-h" style="left:33%"></div></div><div class="sl-v">1.0x</div></div></div>
+      <div class="pills"><div class="pills-l">Preset</div><div class="pills-o"><div class="pill a">Normal</div><div class="pill">Chipmunk</div><div class="pill">Demon</div></div></div>
+      <div class="dv"></div>
+      <div class="inf" style="font-style:italic">Your custom sounds will appear here once added.</div>
+    </div>
+
+    <!-- PROTECTION -->
+    <div class="tc" id="t-prot">
+      <div class="ntc">Auto-bypass patches on game boot. EarlyPlatformChecks, ACTk and maps hiding are enabled by default.</div>
+      <div class="sec">Anti-Cheat Bypass</div>
+      <div class="row on"><div class="row-i"><div class="row-n">ACTk Bypass</div><div class="row-d">NOP ContainerHolder.Init + GetUnityInfo</div></div><div class="sw on"></div></div>
+      <div class="row on"><div class="row-i"><div class="row-n">EarlyPlatformChecks</div><div class="row-d">Patch "invalid platform ID" gate</div></div><div class="sw on"></div></div>
+      <div class="row on"><div class="row-i"><div class="row-n">Maps Hide</div><div class="row-d">Strip injector from /proc/self/maps reads</div></div><div class="sw on"></div></div>
+      <div class="dv"></div>
+      <div class="sec">Status</div>
+      <div class="scard"><span class="scard-i">⛨</span><div class="scard-t"><strong>ACTk ContainerHolder</strong></div><span class="badge ok">PATCHED</span></div>
+      <div class="scard"><span class="scard-i">⛨</span><div class="scard-t"><strong>ACTk GetUnityInfo</strong></div><span class="badge ok">PATCHED</span></div>
+      <div class="scard"><span class="scard-i">⛨</span><div class="scard-t"><strong>EarlyPlatformChecks</strong></div><span class="badge ok">PATCHED</span></div>
+      <div class="scard"><span class="scard-i">⚠</span><div class="scard-t"><strong>GUPS CheckForModLoaders</strong></div><span class="badge wait">PENDING</span></div>
+      <div class="scard"><span class="scard-i">⚠</span><div class="scard-t"><strong>GUPS HardCrashProcess</strong></div><span class="badge wait">PENDING</span></div>
+    </div>
+
+    <!-- STYLE -->
+    <div class="tc" id="t-style">
+      <div class="sec">Accent Color</div>
+      <div class="cdots"><div class="cdots-l">Theme</div><div class="cdots-o" id="thm">
+        <div class="cdot a" data-c="#ff6b2e" style="background:#ff6b2e" title="Orange"></div>
+        <div class="cdot" data-c="#a855f7" style="background:#a855f7" title="Purple"></div>
+        <div class="cdot" data-c="#3b82f6" style="background:#3b82f6" title="Blue"></div>
+        <div class="cdot" data-c="#22d3ee" style="background:#22d3ee" title="Cyan"></div>
+        <div class="cdot" data-c="#ef4444" style="background:#ef4444" title="Red"></div>
+        <div class="cdot" data-c="#f472b6" style="background:#f472b6" title="Pink"></div>
+        <div class="cdot" data-c="#4ade80" style="background:#4ade80" title="Green"></div>
+        <div class="cdot" data-c="#fbbf24" style="background:#fbbf24" title="Gold"></div>
+      </div></div>
+      <div class="sec">Background</div>
+      <div class="pills"><div class="pills-l">Preset</div><div class="pills-o" id="bp">
+        <div class="pill a" data-b="#060608">Dark</div>
+        <div class="pill" data-b="#0a0614">Night</div>
+        <div class="pill" data-b="#120a04">Ember</div>
+        <div class="pill" data-b="#040a06">Matrix</div>
+      </div></div>
+      <div class="sec">Panel</div>
+      <div class="sl"><div class="sl-l">Rounding</div><div class="sl-w"><div class="sl-t" data-mn="0" data-mx="24" data-v="16"><div class="sl-f" style="width:67%"></div><div class="sl-h" style="left:67%"></div></div><div class="sl-v">16px</div></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="tc" id="t-set">
+      <div class="sec">Menu</div>
+      <div class="pills"><div class="pills-l">Anchor</div><div class="pills-o"><div class="pill a">Wrist</div><div class="pill">World</div></div></div>
+      <div class="pills"><div class="pills-l">Poke hand</div><div class="pills-o"><div class="pill">Right</div><div class="pill">Left</div><div class="pill a">Both</div></div></div>
+      <div class="dv"></div>
+      <div class="sec">Controls</div>
+      <div class="inf"><span class="kbd">X</span> open / close menu &nbsp; <span class="kbd">Y</span> toggle ESP<br><span class="kbd">Grip</span> pull (when on) &nbsp; <span class="kbd">Trigger</span> platforms / spawn</div>
+      <div class="dv"></div>
+      <div class="sec">Build</div>
+      <div class="scard"><span class="scard-i">📦</span><div class="scard-t"><strong>Target</strong><br><span style="color:var(--t3)">com.CrustaceanInteractive.Strayed</span></div></div>
+      <div class="scard"><span class="scard-i">⚙</span><div class="scard-t"><strong>Engine</strong><br><span style="color:var(--t3)">Unity 2022.3 · IL2CPP · arm64-v8a</span></div></div>
+      <div class="scard"><span class="scard-i">💉</span><div class="scard-t"><strong>Loader</strong><br><span style="color:var(--t3)">Zygisk proxy (libmain.so)</span></div></div>
+      <div class="scard"><span class="scard-i">🌐</span><div class="scard-t"><strong>Netcode</strong><br><span style="color:var(--t3)">LiteNetLib UDP</span></div></div>
+    </div>
+
+    <!-- CREDITS -->
+    <div class="tc" id="t-cred">
+      <div class="sec">About</div>
+      <div class="inf" style="font-size:13px;color:var(--t1);line-height:2">
+        <strong style="font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">VEAPT</strong><br>
+        <span style="color:var(--t2);font-size:11px">for Strayed VR · Quest 2</span>
+      </div>
+      <div class="dv"></div>
+      <div class="inf">Personal mod for authorized device testing only.<br>Do not use to crash servers or harm players.</div>
+      <div class="dv"></div>
+      <div class="sec">Stack</div>
+      <div class="scard"><span class="scard-i">🔧</span><div class="scard-t"><strong>Loader</strong> — Zygisk proxy injection</div></div>
+      <div class="scard"><span class="scard-i">🧬</span><div class="scard-t"><strong>Framework</strong> — IL2CPP runtime resolver</div></div>
+      <div class="scard"><span class="scard-i">🖥</span><div class="scard-t"><strong>Menu</strong> — Software-rasterized panel</div></div>
+      <div class="scard"><span class="scard-i">🔊</span><div class="scard-t"><strong>Audio</strong> — AAudio PCM16 + IMA-ADPCM voice inject</div></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ═══ Particle canvas ═══
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H;const N=80,pts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+resize();addEventListener('resize',resize);
+for(let i=0;i<N;i++)pts.push({x:Math.random()*2e3,y:Math.random()*1200,r:Math.random()*1.2+.3,
+  dx:(Math.random()-.5)*.12,dy:(Math.random()-.5)*.1,o:Math.random()*.25+.03});
+(function draw(){
+  cx.clearRect(0,0,W,H);
+  const s=getComputedStyle(document.documentElement),ac=s.getPropertyValue('--ac').trim();
+  const m=ac.match(/^#(..)(..)(..)/);
+  const rgb=m?`${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)}`:'255,107,46';
+  for(const p of pts){
+    p.x+=p.dx;p.y+=p.dy;
+    if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fillStyle=`rgba(${rgb},${p.o})`;cx.fill();
+  }
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d2=dx*dx+dy*dy;
+    if(d2<18000){cx.beginPath();cx.moveTo(pts[i].x,pts[i].y);cx.lineTo(pts[j].x,pts[j].y);
+      cx.strokeStyle=`rgba(${rgb},${.025*(1-d2/18000)})`;cx.lineWidth=.5;cx.stroke()}
+  }
+  requestAnimationFrame(draw);
+})();
+
+// ═══ Boot ═══
+const lines=['LOADING VEAPT','RESOLVING IL2CPP','PATCHING ACTK','BYPASSING GUPS','HOOKING METADATA','MENU READY'];
+let li=0;const bL=document.getElementById('bLine'),bF=document.getElementById('bFill');
+function bootStep(){
+  if(li>=lines.length){bF.style.width='100%';setTimeout(()=>{document.getElementById('boot').classList.add('go');document.getElementById('P').classList.add('show')},400);return}
+  bL.textContent=lines[li];bF.style.width=((li+1)/lines.length*100)+'%';li++;setTimeout(bootStep,280);
+}
+setTimeout(bootStep,300);
+
+// ═══ Tabs ═══
+document.getElementById('tabs').addEventListener('click',e=>{
+  const t=e.target.closest('.T');if(!t)return;
+  document.querySelectorAll('.T').forEach(x=>x.classList.remove('a'));
+  document.querySelectorAll('.tc').forEach(x=>x.classList.remove('a'));
+  t.classList.add('a');document.getElementById('t-'+t.dataset.t).classList.add('a');
+  document.getElementById('mt').textContent=t.textContent.replace('›','').trim();
+});
+
+// ═══ Toggles ═══
+document.querySelectorAll('.sw').forEach(el=>{
+  el.addEventListener('click',ev=>{ev.stopPropagation();el.classList.toggle('on');
+    const r=el.closest('.row');if(r)r.classList.toggle('on',el.classList.contains('on'))});
+  if(el.classList.contains('on')){const r=el.closest('.row');if(r)r.classList.add('on')}
+});
+document.querySelectorAll('.row').forEach(r=>{
+  r.addEventListener('click',()=>{const s=r.querySelector('.sw');if(!s)return;
+    s.classList.toggle('on');r.classList.toggle('on',s.classList.contains('on'))});
+});
+
+// ═══ Pills ═══
+document.querySelectorAll('.pill').forEach(o=>{
+  o.addEventListener('click',()=>{if(o.dataset.b)return;
+    o.parentElement.querySelectorAll('.pill').forEach(x=>x.classList.remove('a'));o.classList.add('a')});
+});
+
+// ═══ Color theme ═══
+document.getElementById('thm').addEventListener('click',e=>{
+  const d=e.target.closest('.cdot');if(!d)return;
+  document.querySelectorAll('#thm .cdot').forEach(x=>x.classList.remove('a'));d.classList.add('a');
+  const c=d.dataset.c,r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  const c2=`#${Math.min(255,r+50).toString(16).padStart(2,'0')}${Math.min(255,g+50).toString(16).padStart(2,'0')}${Math.min(255,b+30).toString(16).padStart(2,'0')}`;
+  const s=document.documentElement.style;
+  s.setProperty('--ac',c);s.setProperty('--ac2',c2);s.setProperty('--acA','.12');
+});
+
+// ═══ Background presets ═══
+document.getElementById('bp').addEventListener('click',e=>{
+  const o=e.target.closest('.pill');if(!o||!o.dataset.b)return;
+  document.querySelectorAll('#bp .pill').forEach(x=>x.classList.remove('a'));o.classList.add('a');
+  document.documentElement.style.setProperty('--bg',o.dataset.b);
+});
+
+// ═══ Sliders ═══
+document.querySelectorAll('.sl-t').forEach(t=>{
+  const u=x=>{const r=t.getBoundingClientRect(),p=Math.max(0,Math.min(1,(x-r.left)/r.width));
+    const mn=+t.dataset.mn,mx=+t.dataset.mx,v=Math.round(mn+p*(mx-mn)),rp=((v-mn)/(mx-mn))*100;
+    t.querySelector('.sl-f').style.width=rp+'%';t.querySelector('.sl-h').style.left=rp+'%';
+    const ve=t.closest('.sl-w').querySelector('.sl-v');
+    if(mx===10)ve.textContent=(v*10)+'%';
+    else if(mx===24)ve.textContent=v+'px';
+    else ve.textContent=(v/10).toFixed(1)+(mx===30?'':'x');
+    t.dataset.v=v};
+  let d=false;
+  t.addEventListener('pointerdown',e=>{d=true;t.setPointerCapture(e.pointerId);u(e.clientX)});
+  t.addEventListener('pointermove',e=>{if(d)u(e.clientX)});
+  t.addEventListener('pointerup',()=>{d=false});
+});
+
+// ═══ Panic ═══
+document.getElementById('panicBtn').addEventListener('click',()=>{
+  document.querySelectorAll('.sw.on').forEach(s=>{if(s.closest('#t-prot'))return;
+    s.classList.remove('on');const r=s.closest('.row');if(r)r.classList.remove('on')});
+  const b=document.getElementById('panicBtn');b.textContent='ALL OFF';b.style.background='rgba(255,68,102,.2)';
+  setTimeout(()=>{b.textContent='PANIC';b.style.background=''},1200);
+});
+</script>
+</body>
+</html>
