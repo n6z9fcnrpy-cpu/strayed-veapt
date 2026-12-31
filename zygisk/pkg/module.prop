@@ -1,0 +1,6 @@
+id=strayed_veapt
+name=Strayed VEAPT (Zygisk)
+version=v1.0.0
+versionCode=1
+author=n6z9fcnrpy-cpu
+description=Local-only mod menu for Strayed (com.CrustaceanInteractive.Strayed). Injects into unmodified game via Zygisk — preserves original signature so GUPS AntiCheat decrypts metadata correctly.

@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.strayedveapt.loader'
+  compileSdk 34
+  defaultConfig { applicationId 'com.strayedveapt2.loader'; minSdk 24; targetSdk 28; versionCode 21; versionName '1.0.2' }
+  signingConfigs { release { storeFile file('stray_veapt.keystore'); storePassword 'stray123'; keyAlias 'stray_veapt'; keyPassword 'stray123' } }
+  buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+  lint { disable 'ExpiredTargetSdkVersion' }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  packaging { resources { excludes += ['META-INF/versions/**', 'META-INF/*.kotlin_module', 'META-INF/DEPENDENCIES'] } }
+}
+dependencies {
+  implementation 'com.android.tools.build:apksig:8.7.3'
+  implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+  implementation 'org.bouncycastle:bcprov-jdk18on:1.78.1'
+}

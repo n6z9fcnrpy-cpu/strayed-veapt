@@ -1,0 +1,14 @@
+#!/sbin/sh
+#################
+# Magisk Module Installer
+# Boilerplate from topjohnwu/Magisk — unchanged.
+#################
+umask 022
+OUTFD=$2
+ZIPFILE=$3
+mount /data 2>/dev/null
+[ -f /data/adb/magisk/util_functions.sh ] || { echo "! Magisk not installed"; exit 1; }
+. /data/adb/magisk/util_functions.sh
+[ "$MAGISK_VER_CODE" -lt 25000 ] && { echo "! Magisk >= 25.0 required (for Zygisk)"; exit 1; }
+install_module
+exit 0
